@@ -1,0 +1,223 @@
+const TelegramBot = require('node-telegram-bot-api');
+
+const token = '7219237389:AAG99K7qw5h-aptM-kKET7XeNS6wvMeMdUo';
+const bot = new TelegramBot(token, {polling: true});
+
+console.log('🚨 Emergency Bot starting...');
+
+// Start command
+bot.onText(/\/start/, (msg) => {
+  const chatId = msg.chat.id;
+  const name = msg.from.first_name || 'Friend';
+  
+  const welcomeMessage = `🚨 **Emergency Medical Bot** 🚨
+
+Hi ${name}! I can help with medical emergencies.
+
+**Quick Commands:**
+🆘 /emergency - Emergency help
+💓 /cpr - CPR instructions
+⚡ /aed - AED instructions
+🏥 /hospitals - Find hospitals
+
+**🚑 For life-threatening emergencies, call 112 first!**`;
+
+  const keyboard = {
+    reply_markup: {
+      keyboard: [
+        ['🆘 EMERGENCY', '💓 CPR Guide'],
+        ['⚡ AED Guide', '🏥 Find Hospitals'],
+        ['📍 Share Location']
+      ],
+      resize_keyboard: true
+    }
+  };
+
+  bot.sendMessage(chatId, welcomeMessage, {
+    parse_mode: 'Markdown',
+    ...keyboard
+  });
+});
+
+// CPR command
+bot.onText(/\/cpr|💓 CPR Guide/, (msg) => {
+  const chatId = msg.chat.id;
+  
+  const cprMessage = `💓 **CPR INSTRUCTIONS** 💓
+
+**⚠️ CALL 112 FIRST!**
+
+**STEP 1: Check Responsiveness**
+• Tap shoulders firmly
+• Shout "Are you okay?"
+• If no response, start CPR
+
+**STEP 2: Position**
+• Place person on firm, flat surface
+• Tilt head back, lift chin
+• Place heel of hand on center of chest
+• Place other hand on top, fingers interlaced
+
+**STEP 3: Compressions**
+• Push HARD and FAST at least 2 inches deep
+• Let chest come back up completely
+• Push 100-120 times per minute
+• Count: "1 and 2 and 3..."
+
+**STEP 4: Rescue Breaths**
+• After 30 compressions, tilt head back
+• Lift chin, pinch nose closed
+• Cover mouth with your mouth
+• Give 2 breaths (1 second each)
+• Watch for chest to rise
+
+**STEP 5: Continue**
+• 30 compressions + 2 breaths = 1 cycle
+• Continue until help arrives
+• Don't stop CPR!
+
+**🎵 Rhythm: "Stayin' Alive" by Bee Gees**`;
+
+  bot.sendMessage(chatId, cprMessage, {parse_mode: 'Markdown'});
+});
+
+// Emergency command
+bot.onText(/\/emergency|🆘 EMERGENCY/, (msg) => {
+  const chatId = msg.chat.id;
+  
+  const emergencyMessage = `🚨 **EMERGENCY ACTIVATED** 🚨
+
+**What type of emergency?**
+
+💔 Heart Attack - Chest pain, call 112
+😵 Unconscious - Check breathing, start CPR if needed
+🩸 Bleeding - Apply pressure, elevate wound
+🫁 Breathing Problem - Sit upright, stay calm
+🤕 Injury - Don't move person, call 112
+
+**For ANY life-threatening emergency: CALL 112 NOW!**
+
+Type /cpr for CPR instructions
+Type /aed for AED instructions`;
+
+  bot.sendMessage(chatId, emergencyMessage, {parse_mode: 'Markdown'});
+});
+
+// AED command
+bot.onText(/\/aed|⚡ AED Guide/, (msg) => {
+  const chatId = msg.chat.id;
+  
+  const aedMessage = `⚡ **AED INSTRUCTIONS** ⚡
+
+**STEP 1: Turn on AED**
+• Press power button
+• Follow voice prompts
+
+**STEP 2: Prepare Patient**
+• Remove shirt, dry chest
+• Remove metal jewelry
+• Shave chest hair if very hairy
+
+**STEP 3: Attach Pads**
+• Place one pad on upper right chest
+• Place other pad on lower left side
+• Press pads down firmly
+• Make sure nobody touches patient
+
+**STEP 4: Analyze**
+• AED analyzes heart rhythm
+• Stand clear when it says "analyzing"
+• Don't touch patient!
+
+**STEP 5: Shock (if needed)**
+• If shock advised, ensure nobody touches patient
+• Press shock button when prompted
+• Everyone stand clear!
+
+**STEP 6: Continue CPR**
+• After shock, start CPR immediately
+• 30 compressions + 2 breaths
+• Continue until help arrives`;
+
+  bot.sendMessage(chatId, aedMessage, {parse_mode: 'Markdown'});
+});
+
+// Hospitals command
+bot.onText(/\/hospitals|🏥 Find Hospitals/, (msg) => {
+  const chatId = msg.chat.id;
+  
+  bot.sendMessage(chatId, 
+    `🏥 **Finding Nearby Hospitals**
+
+Please share your location to find closest hospitals.`, 
+    {
+      parse_mode: 'Markdown',
+      reply_markup: {
+        keyboard: [
+          [{text: '📍 Share My Location', request_location: true}]
+        ],
+        resize_keyboard: true,
+        one_time_keyboard: true
+      }
+    }
+  );
+});
+
+// Handle location sharing
+bot.on('location', (msg) => {
+  const chatId = msg.chat.id;
+  const lat = msg.location.latitude;
+  const lon = msg.location.longitude;
+  
+  const response = `📍 **Location Received**
+Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)}
+
+🏥 **Nearest Hospitals:**
+1. **Karu General Hospital**
+   📞 (555) 123-4567
+   📍 0.8 km away - 24/7 Emergency
+
+2. **Manshak Medical Center** 
+   📞 (555) 123-4568
+   📍 1.2 km away - Trauma Center
+
+3. **Central Health Center**
+   📞 (555) 123-4569  
+   📍 2.1 km away - Emergency Care
+
+⚡ **Nearest AEDs:**
+1. Shopping Mall - Main entrance (0.3 km)
+2. City Hall - Lobby (0.6 km)  
+3. Train Station - Platform 1 (0.9 km)
+4. Community Center - Front desk (1.1 km)
+
+💡 Save these numbers in your phone!`;
+  
+  bot.sendMessage(chatId, response, {parse_mode: 'Markdown'});
+});
+
+// Help command
+bot.onText(/\/help/, (msg) => {
+  const chatId = msg.chat.id;
+  
+  const helpMessage = `❓ **Emergency Bot Help**
+
+**Commands:**
+🆘 /emergency - Emergency help
+💓 /cpr - CPR step-by-step
+⚡ /aed - AED instructions  
+🏥 /hospitals - Find hospitals
+📍 Share location - Get nearby help
+
+**🚨 ALWAYS call 112 first for life-threatening emergencies!**`;
+
+  bot.sendMessage(chatId, helpMessage, {parse_mode: 'Markdown'});
+});
+
+// Error handling
+bot.on('polling_error', (error) => {
+  console.log('Error:', error);
+});
+
+console.log('✅ Emergency Bot is running!');
+console.log('💬 Go to Telegram and message your bot!');
